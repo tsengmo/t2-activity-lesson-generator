@@ -1,0 +1,9 @@
+{
+  "name": "ltc-t2-activity-lesson-assistant",
+  "version": "1.0.0",
+  "description": "T2 活動紀錄草擬與分級活動教案生成系統",
+  "type": "module",
+  "scripts": {
+    "demo": "node scripts/runDemo.js"
+  }
+}

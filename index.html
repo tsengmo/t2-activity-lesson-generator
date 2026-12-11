@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>T2 活動紀錄草擬與分級活動教案生成</title>
+<style>
+* { box-sizing: border-box;}
+body { font-family: "Microsoft JhengHei", "PingFang TC", sans-serif; max-width: 860px; margin: 0 auto; padding: 20px; line-height: 1.6; color: #222;}
+h1 { font-size: 1.5rem;}
+h2 { font-size: 1.2rem; border-bottom: 2px solid #2e7d32; padding-bottom: 4px; margin-top: 32px;}
+label { display: block; margin: 10px 0 4px; font-weight: bold;}
+input, select, textarea { width: 100%; padding: 8px; font-size: 1rem; border: 1px solid #aaa; border-radius: 4px;}
+textarea { min-height: 70px;}
+.row { display: flex; gap: 12px;}
+.row > div { flex: 1;}
+button { background: #2e7d32; color: #fff; border: none; padding: 10px 18px; font-size: 1rem; border-radius: 4px; cursor: pointer; margin: 12px 8px 0 0;}
+button.secondary { background: #555;}
+button:hover { opacity:.85;}
+pre { background: #f5f5f5; border: 1px solid #ddd; border-radius: 4px; padding: 12px; white-space: pre-wrap; word-break: break-word;}
+.disclaimer { background: #fff8e1; border: 1px solid #ffca28; border-radius: 4px; padding: 10px 12px; margin-top: 16px;}
+.hint { color: #666; font-size:.9rem;}
+</style>
+</head>
+<body>
+<h1>T2 活動紀錄草擬與分級活動教案生成</h1>
+<p>對應痛點 5（團體活動紀錄撰寫）、痛點 7（無外聘師資日之活動設計）。所有產出皆為草稿，須由專業照服員／社工審閱確認安全性後方可使用與入檔。</p>
+
+<h2>分級活動教案生成</h2>
+<div>
+<label for="topic">活動主題</label>
+<input id="topic" type="text" value="四季水果認知與手部肌力訓練">
+<label for="level">功能分級</label>
+<select id="level">
+<option value="基礎">基礎（重度失智／坐姿輪椅或手部精細動作較弱）</option>
+<option value="進階">進階（輕中度失智／可維持坐姿專注 20–30 分鐘）</option>
+<option value="挑戰">挑戰（亞健康或輕度衰弱／具備站立平衡與指令理解能力）</option>
+</select>
+<div class="row">
+<div>
+<label for="elderCount">長輩人數</label>
+<input id="elderCount" type="number" min="1" value="10">
+</div>
+<div>
+<label for="durationMin">活動時間（分鐘）</label>
+<input id="durationMin" type="number" min="10" value="40">
+</div>
+</div>
+<label for="props">使用器材（以頓號「、」分隔）</label>
+<input id="props" type="text" value="彩色絲巾、軟質海綿球、大字體水果圖卡">
+<button id="btnLesson" type="button">生成教案</button>
+<pre id="lessonOutput">尚未生成教案。</pre>
+</div>
+
+<h2>團體活動紀錄草稿</h2>
+<div>
+<div class="row">
+<div>
+<label for="date">活動日期</label>
+<input id="date" type="date" value="2026-12-09">
+</div>
+<div>
+<label for="activityName">活動名稱</label>
+<input id="activityName" type="text" value="懷舊古早味童玩接力">
+</div>
+</div>
+<label for="goal">活動目標</label>
+<input id="goal" type="text" value="促進手眼協調與正向社交互動">
+<label for="flowSummary">活動流程摘要</label>
+<textarea id="flowSummary">先播放懷舊民謠暖身，再分兩組進行沙包傳接與套圈圈互動。</textarea>
+<label for="participants">長輩參與情形（每行一位，格式：代號，參與度，觀察反應）</label>
+<textarea id="participants">Case_A01，高，主動協助傳遞沙包，笑容豐富
+Case_A04，中，需口頭提示規則，完成後表現開心
+Case_B02，高，與鄰座長輩互動良好，肌耐力穩定</textarea>
+<p class="hint">請使用去識別化代號（如 Case_A01），勿填入真實姓名或可識別個資。</p>
+<button id="btnRecord" type="button">生成活動紀錄</button>
+<pre id="recordOutput">尚未生成活動紀錄。</pre>
+</div>
+
+<div>
+<button id="btnExample" type="button" class="secondary">載入範例</button>
+<button id="btnDownload" type="button" class="secondary">下載 JSON</button>
+</div>
+
+<p class="disclaimer" id="disclaimerText"></p>
+
+<script>
+// ===== 核心邏輯（改寫自 src/t2Assistant.js；Node-only API 已移除，純瀏覽器可用）=====
+const AI_DISCLAIMER =
+'本內容為 AI 草擬稿，須由專業照服員/社工審閱確認安全性（如吞嚥、跌倒風險）後方可使用與入檔。';
+
+const LEVEL_TEMPLATES = {
+基礎: {
+targetGroup: '重度失智／坐姿輪椅或手部精細動作較弱長輩',
+warmup: '帶領深呼吸與肩頸伸展（5分鐘），以懷舊老歌引導長輩拍手打節拍，建立安全感。',
+mainActivity: '採用大尺寸軟質器材（如彩色絲巾傳接、大球滾動），每步驟放慢節奏並採一對一視覺示範。',
+cooldown: '引導長輩分享今日最喜歡的顏色或旋律，給予口頭正向鼓勵並協助補充水分。',
+safetyNote: '全程採坐姿進行，避免突然起身；器材需質輕無尖角。'
+},
+進階: {
+targetGroup: '輕中度失智／可維持坐姿專注 20–30 分鐘之長輩',
+warmup: '手指操搭配節奏問答（如說出季節水果），喚醒注意力（8分鐘）。',
+mainActivity: '分組進行懷舊拼貼或桌面投準遊戲，結合記憶提示卡與輪流計分，促進同儕互動。',
+cooldown: '邀請各組展示作品並給予掌聲肯定，引導回憶相關生活經驗。',
+safetyNote: '留意剪刀或小零件使用安全，避免誤食；注意組間空間動線防絆倒。'
+},
+挑戰: {
+targetGroup: '亞健康或輕度衰弱／具備站立平衡與指令理解能力之長輩',
+warmup: '坐姿暖身後，於椅背輔助下進行原地踏步與重心轉移（8分鐘）。',
+mainActivity: '設計認知＋肢體雙重任務（Dual-Task），如依顏色指令踩踏或接球同時回答算術／成語接龍。',
+cooldown: '緩和伸展小腿與手臂，記錄長輩反應速度與參與持久度。',
+safetyNote: '站立活動旁須備妥穩固扶手或照服員於側保護，嚴防跌倒風險。'
+}
+};
+
+/**
+* 產出符合評鑑規範（B5/B7）之團體活動紀錄草稿
+*/
+function draftActivityRecord({ date, activityName, goal, flowSummary, participants = []}) {
+const participantLines = participants.map(
+(p) => `- ${p.caseId}：參與度「${p.engagement}」，觀察反應：${p.observation}`
+);
+
+return {
+type: 'T2_Activity_Record_Draft',
+reviewStatus: 'DRAFT（待社工/照服員審閱）',
+date,
+activityName,
+evaluationIndicator: 'B5 / B7 團體活動紀錄',
+goal,
+recordDraft: [
+`【活動日期】${date}`,
+`【活動名稱】${activityName}`,
+`【活動目標】${goal}`,
+`【活動流程摘要】${flowSummary}`,
+`【長輩參與情形（去識別化）】`,
+...participantLines
+].join('\n'),
+familyBlurbDraft: `今日中心舉辦「${activityName}」，長輩們在照護團隊陪伴下積極互動，透過${goal}促進身心活化與同儕交流，現場氣氛溫馨愉快！`,
+disclaimer: AI_DISCLAIMER
+};
+}
+
+/**
+* 依長輩功能分級（基礎／進階／挑戰）生成三段式活動教案草稿
+*/
+function generateGradedLessonPlan({ topic, level = '進階', elderCount = 12, durationMin = 45, props = []}) {
+const tpl = LEVEL_TEMPLATES[level] || LEVEL_TEMPLATES['進階'];
+return {
+type: 'T2_Graded_Lesson_Plan_Draft',
+reviewStatus: 'DRAFT（待專業人員審閱）',
+topic,
+level,
+elderCount,
+durationMin,
+props,
+targetGroup: tpl.targetGroup,
+stages: {
+motivation: `1. 引起動機（約 ${Math.round(durationMin * 0.2)} 分鐘）：${tpl.warmup}`,
+main: `2. 主要活動（約 ${Math.round(durationMin * 0.6)} 分鐘）：圍繞「${topic}」主題，運用器材（${props.join('、') || '現有教具'}）。${tpl.mainActivity}`,
+wrapUp: `3. 綜合活動（約 ${Math.round(durationMin * 0.2)} 分鐘）：${tpl.cooldown}`
+},
+safetyChecklist: tpl.safetyNote,
+disclaimer: AI_DISCLAIMER
+};
+}
+
+// ===== 範例資料（內嵌自 data/exports/2026-12-09_T2活動紀錄與分級教案草稿.json）=====
+const EXAMPLE_DATA = {
+"record": {
+"type": "T2_Activity_Record_Draft",
+"reviewStatus": "DRAFT（待社工/照服員審閱）",
+"date": "2026-12-09",
+"activityName": "懷舊古早味童玩接力",
+"evaluationIndicator": "B5 / B7 團體活動紀錄",
+"goal": "促進手眼協調與正向社交互動",
+"recordDraft": "【活動日期】2026-12-09\n【活動名稱】懷舊古早味童玩接力\n【活動目標】促進手眼協調與正向社交互動\n【活動流程摘要】先播放懷舊民謠暖身，再分兩組進行沙包傳接與套圈圈互動。\n【長輩參與情形（去識別化）】\n- Case_A01：參與度「高」，觀察反應：主動協助傳遞沙包，笑容豐富\n- Case_A04：參與度「中」，觀察反應：需口頭提示規則，完成後表現開心\n- Case_B02：參與度「高」，觀察反應：與鄰座長輩互動良好，肌耐力穩定",
+"familyBlurbDraft": "今日中心舉辦「懷舊古早味童玩接力」，長輩們在照護團隊陪伴下積極互動，透過促進手眼協調與正向社交互動促進身心活化與同儕交流，現場氣氛溫馨愉快！",
+"disclaimer": "本內容為 AI 草擬稿，須由專業照服員/社工審閱確認安全性（如吞嚥、跌倒風險）後方可使用與入檔。"
+},
+"lessonPlan": {
+"type": "T2_Graded_Lesson_Plan_Draft",
+"reviewStatus": "DRAFT（待專業人員審閱）",
+"topic": "四季水果認知與手部肌力訓練",
+"level": "基礎",
+"elderCount": 10,
+"durationMin": 40,
+"props": [
+"彩色絲巾",
+"軟質海綿球",
+"大字體水果圖卡"
+],
+"targetGroup": "重度失智／坐姿輪椅或手部精細動作較弱長輩",
+"stages": {
+"motivation": "1. 引起動機（約 8 分鐘）：帶領深呼吸與肩頸伸展（5分鐘），以懷舊老歌引導長輩拍手打節拍，建立安全感。",
+"main": "2. 主要活動（約 24 分鐘）：圍繞「四季水果認知與手部肌力訓練」主題，運用器材（彩色絲巾、軟質海綿球、大字體水果圖卡）。採用大尺寸軟質器材（如彩色絲巾傳接、大球滾動），每步驟放慢節奏並採一對一視覺示範。",
+"wrapUp": "3. 綜合活動（約 8 分鐘）：引導長輩分享今日最喜歡的顏色或旋律，給予口頭正向鼓勵並協助補充水分。"
+},
+"safetyChecklist": "全程採坐姿進行，避免突然起身；器材需質輕無尖角。",
+"disclaimer": "本內容為 AI 草擬稿，須由專業照服員/社工審閱確認安全性（如吞嚥、跌倒風險）後方可使用與入檔。"
+}
+};
+
+// ===== UI 邏輯（瀏覽器等效做法：畫面顯示＋ Blob 下載，取代 Node 的 fs 寫檔）=====
+let lastRecord = null;
+let lastLessonPlan = null;
+
+document.getElementById('disclaimerText').textContent = '⚠️ ' + AI_DISCLAIMER;
+
+function splitProps(text) {
+return text.split('、').map((s) => s.trim()).filter(Boolean);
+}
+
+function parseParticipants(text) {
+return text.split('\n').map((line) => line.trim()).filter(Boolean).map((line) => {
+const parts = line.split(/[,，]/).map((s) => s.trim());
+return { caseId: parts[0] || '', engagement: parts[1] || '', observation: parts.slice(2).join('，') || ''};
+});
+}
+
+document.getElementById('btnLesson').addEventListener('click', () => {
+lastLessonPlan = generateGradedLessonPlan({
+topic: document.getElementById('topic').value.trim(),
+level: document.getElementById('level').value,
+elderCount: Number(document.getElementById('elderCount').value) || 12,
+durationMin: Number(document.getElementById('durationMin').value) || 45,
+props: splitProps(document.getElementById('props').value)
+});
+const p = lastLessonPlan;
+document.getElementById('lessonOutput').textContent =
+`【主題】${p.topic}\n【分級】${p.level}（${p.targetGroup}）\n【人數】${p.elderCount} 人｜【時間】${p.durationMin} 分鐘\n【器材】${p.props.join('、') || '現有教具'}\n\n${p.stages.motivation}\n${p.stages.main}\n${p.stages.wrapUp}\n\n【安全提醒】${p.safetyChecklist}\n【狀態】${p.reviewStatus}`;
+});
+
+document.getElementById('btnRecord').addEventListener('click', () => {
+lastRecord = draftActivityRecord({
+date: document.getElementById('date').value,
+activityName: document.getElementById('activityName').value.trim(),
+goal: document.getElementById('goal').value.trim(),
+flowSummary: document.getElementById('flowSummary').value.trim(),
+participants: parseParticipants(document.getElementById('participants').value)
+});
+document.getElementById('recordOutput').textContent =
+lastRecord.recordDraft + '\n\n【家屬通知小語】' + lastRecord.familyBlurbDraft + '\n【狀態】' + lastRecord.reviewStatus;
+});
+
+document.getElementById('btnExample').addEventListener('click', () => {
+const r = EXAMPLE_DATA.record;
+const l = EXAMPLE_DATA.lessonPlan;
+document.getElementById('date').value = r.date;
+document.getElementById('activityName').value = r.activityName;
+document.getElementById('goal').value = r.goal;
+document.getElementById('flowSummary').value = '先播放懷舊民謠暖身，再分兩組進行沙包傳接與套圈圈互動。';
+document.getElementById('participants').value =
+'Case_A01，高，主動協助傳遞沙包，笑容豐富\nCase_A04，中，需口頭提示規則，完成後表現開心\nCase_B02，高，與鄰座長輩互動良好，肌耐力穩定';
+document.getElementById('topic').value = l.topic;
+document.getElementById('level').value = l.level;
+document.getElementById('elderCount').value = l.elderCount;
+document.getElementById('durationMin').value = l.durationMin;
+document.getElementById('props').value = l.props.join('、');
+document.getElementById('btnLesson').click();
+document.getElementById('btnRecord').click();
+});
+
+document.getElementById('btnDownload').addEventListener('click', () => {
+if (!lastRecord &&!lastLessonPlan) {
+alert('請先生成教案或活動紀錄。');
+return;
+}
+const data = { record: lastRecord, lessonPlan: lastLessonPlan};
+const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json'});
+const a = document.createElement('a');
+a.href = URL.createObjectURL(blob);
+a.download = 'T2活動紀錄與分級教案草稿.json';
+a.click();
+URL.revokeObjectURL(a.href);
+});
+</script>
+</body>
+</html>
