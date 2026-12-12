@@ -70,18 +70,35 @@ body{margin:0!important;font-family:"Noto Sans TC","PingFang TC","Microsoft Jhen
 .app-main button{width:100%;margin-bottom:8px}
 }
 </style>
+<style id="inner-icons">
+/* ---- 儀表板內部圖示（inline SVG，離線可用，僅外觀） ---- */
+.ii{display:inline-flex;align-items:center;justify-content:center;flex:none;width:30px;height:30px;border-radius:9px;background:var(--accent-soft,#eef2ff);color:var(--accent,#334155);margin-right:9px;vertical-align:-9px}
+.ii svg{width:19px;height:19px;display:block}
+.app-main h1 .ii,.app-main h2 .ii{width:34px;height:34px;border-radius:10px;vertical-align:-10px}
+.app-main h1 .ii svg,.app-main h2 .ii svg{width:21px;height:21px}
+.app-main h3 .ii{width:28px;height:28px;vertical-align:-8px}
+.app-main button .ii{width:24px;height:24px;border-radius:7px;background:rgba(255,255,255,.2);color:#fff;margin-right:7px;vertical-align:-7px}
+.app-main button .ii svg{width:16px;height:16px}
+.app-main label .ii{width:24px;height:24px;border-radius:7px;margin-right:6px;vertical-align:-7px}
+.app-main label .ii svg{width:15px;height:15px}
+.app-main .stat .ii,.app-main .count .ii{width:32px;height:32px;margin:0 0 6px}
+.app-main .info .ii,.app-main .note .ii{width:26px;height:26px;vertical-align:-8px}
+.app-main .info>div{margin:2px 0}
+.app-main .sub .ii{width:26px;height:26px}
+@media (max-width:640px){.ii{width:27px;height:27px}.app-main h1 .ii,.app-main h2 .ii{width:30px;height:30px}}
+</style>
 </head>
 <body>
 <header class="app-header"><div class="app-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="10" y="8" width="28" height="34" rx="3"/><path d="M18 8V5h12v3"/><path d="M16 20h16M16 27h10"/><path d="M33 30l1.8 3.6 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z"/></svg></div><div class="app-titles"><div class="app-name">T2 活動紀錄草擬與分級活動教案生成</div><div class="app-sub">115 智慧雨林人才培育計畫 · T2</div></div><span class="app-badge">瀏覽器版 · 離線可用</span></header>
 <main class="app-main">
-<h1>T2 活動紀錄草擬與分級活動教案生成</h1>
+<h1><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></span>T2 活動紀錄草擬與分級活動教案生成</h1>
 <p>對應痛點 5（團體活動紀錄撰寫）、痛點 7（無外聘師資日之活動設計）。所有產出皆為草稿，須由專業照服員／社工審閱確認安全性後方可使用與入檔。</p>
 
-<h2>分級活動教案生成</h2>
+<h2><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></span>分級活動教案生成</h2>
 <div>
-<label for="topic">活動主題</label>
+<label for="topic"><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h13a1 1 0 0 1 1 1v17H6a2 2 0 0 1-2-2z"/><path d="M4 19a2 2 0 0 1 2-2h13M9 7h6"/></svg></span>活動主題</label>
 <input id="topic" type="text" value="四季水果認知與手部肌力訓練">
-<label for="level">功能分級</label>
+<label for="level"><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4a3 3 0 0 1 6 0M9 11h6M9 15h4"/></svg></span>功能分級</label>
 <select id="level">
 <option value="基礎">基礎（重度失智／坐姿輪椅或手部精細動作較弱）</option>
 <option value="進階">進階（輕中度失智／可維持坐姿專注 20–30 分鐘）</option>
@@ -89,48 +106,48 @@ body{margin:0!important;font-family:"Noto Sans TC","PingFang TC","Microsoft Jhen
 </select>
 <div class="row">
 <div>
-<label for="elderCount">長輩人數</label>
+<label for="elderCount"><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>長輩人數</label>
 <input id="elderCount" type="number" min="1" value="10">
 </div>
 <div>
-<label for="durationMin">活動時間（分鐘）</label>
+<label for="durationMin"><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>活動時間（分鐘）</label>
 <input id="durationMin" type="number" min="10" value="40">
 </div>
 </div>
-<label for="props">使用器材（以頓號「、」分隔）</label>
+<label for="props"><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4a3 3 0 0 1 6 0M9 11h6M9 15h4"/></svg></span>使用器材（以頓號「、」分隔）</label>
 <input id="props" type="text" value="彩色絲巾、軟質海綿球、大字體水果圖卡">
-<button id="btnLesson" type="button">生成教案</button>
+<button id="btnLesson" type="button"><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></span>生成教案</button>
 <pre id="lessonOutput">尚未生成教案。</pre>
 </div>
 
-<h2>團體活動紀錄草稿</h2>
+<h2><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h13a1 1 0 0 1 1 1v17H6a2 2 0 0 1-2-2z"/><path d="M4 19a2 2 0 0 1 2-2h13M9 7h6"/></svg></span>團體活動紀錄草稿</h2>
 <div>
 <div class="row">
 <div>
-<label for="date">活動日期</label>
+<label for="date"><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>活動日期</label>
 <input id="date" type="date" value="2026-12-09">
 </div>
 <div>
-<label for="activityName">活動名稱</label>
+<label for="activityName"><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h13a1 1 0 0 1 1 1v17H6a2 2 0 0 1-2-2z"/><path d="M4 19a2 2 0 0 1 2-2h13M9 7h6"/></svg></span>活動名稱</label>
 <input id="activityName" type="text" value="懷舊古早味童玩接力">
 </div>
 </div>
-<label for="goal">活動目標</label>
+<label for="goal"><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg></span>活動目標</label>
 <input id="goal" type="text" value="促進手眼協調與正向社交互動">
-<label for="flowSummary">活動流程摘要</label>
+<label for="flowSummary"><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h13a1 1 0 0 1 1 1v17H6a2 2 0 0 1-2-2z"/><path d="M4 19a2 2 0 0 1 2-2h13M9 7h6"/></svg></span>活動流程摘要</label>
 <textarea id="flowSummary">先播放懷舊民謠暖身，再分兩組進行沙包傳接與套圈圈互動。</textarea>
-<label for="participants">長輩參與情形（每行一位，格式：代號，參與度，觀察反應）</label>
+<label for="participants"><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>長輩參與情形（每行一位，格式：代號，參與度，觀察反應）</label>
 <textarea id="participants">Case_A01，高，主動協助傳遞沙包，笑容豐富
 Case_A04，中，需口頭提示規則，完成後表現開心
 Case_B02，高，與鄰座長輩互動良好，肌耐力穩定</textarea>
 <p class="hint">請使用去識別化代號（如 Case_A01），勿填入真實姓名或可識別個資。</p>
-<button id="btnRecord" type="button">生成活動紀錄</button>
+<button id="btnRecord" type="button"><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></span>生成活動紀錄</button>
 <pre id="recordOutput">尚未生成活動紀錄。</pre>
 </div>
 
 <div>
-<button id="btnExample" type="button" class="secondary">載入範例</button>
-<button id="btnDownload" type="button" class="secondary">下載 JSON</button>
+<button id="btnExample" type="button" class="secondary"><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/></svg></span>載入範例</button>
+<button id="btnDownload" type="button" class="secondary"><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg></span>下載 JSON</button>
 </div>
 
 <p class="disclaimer" id="disclaimerText"></p>
