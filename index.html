@@ -114,6 +114,14 @@ body{margin:0!important;font-family:"Noto Sans TC","PingFang TC","Microsoft Jhen
   .app-main .badge{font-size:22px}
 }
 </style>
+<style>/* desktop-v2: table/section cards span full width */
+@media (min-width:1024px){
+  .app-main>.card:has(table),.app-main>.panel:has(table),
+  .app-main>h2+.card,.app-main>h2+.panel{grid-column:1/-1}
+  .app-main:has(>.card table)>.card,.app-main:has(>.panel table)>.panel{grid-column:1/-1}
+}
+.app-main .card:has(table),.app-main .panel:has(table){overflow-x:auto}
+</style>
 </head>
 <body>
 <header class="app-header"><div class="app-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="10" y="8" width="28" height="34" rx="3"/><path d="M18 8V5h12v3"/><path d="M16 20h16M16 27h10"/><path d="M33 30l1.8 3.6 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z"/></svg></div><div class="app-titles"><div class="app-name">T2 活動紀錄草擬與分級活動教案生成</div><div class="app-sub">115 智慧雨林人才培育計畫 · T2</div></div><span class="app-badge">瀏覽器版 · 離線可用</span></header>
