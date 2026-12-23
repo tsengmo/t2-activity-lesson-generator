@@ -76,3 +76,8 @@ const record = draftActivityRecord({
 
 - 本專案產出皆為 AI 草擬稿，狀態標示為 `DRAFT（待社工/照服員審閱）`，使用前務必由專業人員審閱安全性。
 - 活動紀錄中的長輩資料採去識別化代號（如 `Case_A01`），請勿填入真實姓名或可識別個資。
+
+## 展示與下載
+
+- 線上展示（GitHub Pages）：https://tsengmo.github.io/t2-activity-lesson-generator/
+- 下載最新版（APK／EXE）：https://github.com/tsengmo/t2-activity-lesson-generator/releases/latest
